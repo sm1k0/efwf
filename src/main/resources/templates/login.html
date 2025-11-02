@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CineBase — Вход</title>
+    <style>
+        body { font-family: Inter, Arial, sans-serif; background-color: #141414; color: #fff; margin:0; display:grid; place-items:center; min-height:100vh; }
+        .card { width: 360px; background:#1f1f1f; border-radius:16px; padding:28px; box-shadow:0 20px 40px rgba(0,0,0,.45); }
+        h1 { margin:0 0 14px; color:#e50914; font-size:28px; text-align:center; }
+        .error { color:#ff7b7b; margin:10px 0; font-size:14px; text-align:center; }
+        .ok { color:#86efac; margin:10px 0; text-align:center; }
+        input { width:100%; padding:12px 14px; margin-top:10px; border-radius:10px; border:1px solid #2a2a2a; background:#111; color:#fff; outline:none; }
+        input:focus { border-color:#e50914; }
+        button { width:100%; margin-top:14px; padding:12px 14px; border:none; background:#e50914; color:#fff; font-weight:700; border-radius:10px; cursor:pointer; }
+        button:hover { filter:brightness(1.05); }
+        .links { text-align:center; margin-top:12px }
+        .links a { color:#cbd5e1; text-decoration:none }
+        .links a:hover { color:#fff }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Вход в CineBase</h1>
+
+    <div th:if="${param.error}" class="error">Неверное имя пользователя или пароль.</div>
+    <div th:if="${param.logout}" class="ok">Вы успешно вышли.</div>
+
+    <form th:action="@{/login}" method="post">
+        <input type="text" name="username" placeholder="Имя пользователя" required />
+        <input type="password" name="password" placeholder="Пароль" required />
+        <button type="submit">Войти</button>
+    </form>
+
+    <div class="links">
+        <a th:href="@{/register}">Создать аккаунт</a>
+    </div>
+</div>
+</body>
+</html>

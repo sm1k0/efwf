@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Фильмы</title>
+    <style>
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background-color: #141414;
+            color: #fff;
+            margin: 0; padding: 24px;
+        }
+        h1 { color: #e50914; margin: 0 0 12px; }
+        .sub { color:#9aa0a6; margin-bottom: 16px; }
+        .toolbar { display:flex; gap:12px; flex-wrap:wrap; margin: 12px 0 20px; }
+        input, select, button {
+            padding: 10px 12px; border-radius: 10px; border:1px solid #2a2a2a; background:#111; color:#fff; outline:none;
+        }
+        input:focus, select:focus { border-color:#e50914; }
+        button { background:#e50914; border:none; cursor:pointer; font-weight:600; }
+        button:hover { filter:brightness(1.05); }
+        table { width:100%; border-collapse: collapse; background:#1f1f1f; border-radius:12px; overflow:hidden; }
+        th, td { padding:12px; border-bottom:1px solid #2a2a2a; text-align:left; vertical-align: top; }
+        th { background:#0f0f0f; color:#e5e7eb; font-weight:700; }
+        a { color:#cbd5e1; text-decoration:none; }
+        a:hover { color:#fff; }
+        .pagination { margin-top:20px; display:flex; gap:10px; }
+        .pagination a { color:#cbd5e1; border:1px solid #2a2a2a; padding:10px 12px; border-radius:10px; text-decoration:none; }
+        .error { color:#ff7b7b; font-size:12px; display:block; margin-top:6px; }
+        .section-title { margin-top:28px; color:#e5e7eb; }
+    </style>
+</head>
+<body>
+<h1>Фильмы</h1>
+<p class="sub">Каталог кино. Поля и маршруты сохранены (используем сущность <b>game</b> как фильм, <b>developer</b> как режиссёр, <b>platforms</b> как студии, <b>price</b> как бюджет/стоимость).</p>
+
+<div class="toolbar">
+    <form th:action="@{/games}" method="get" style="display:flex;gap:12px;flex-wrap:wrap">
+        <input type="text" name="search" th:value="${search}" placeholder="Поиск по названию фильма"/>
+        <select name="genreId">
+            <option value="">Все жанры</option>
+            <option th:each="gen : ${genres}" th:value="${gen.id}" th:text="${gen.name}" th:selected="${gen.id == genreId}"></option>
+        </select>
+        <select name="developerId">
+            <option value="">Все режиссёры</option>
+            <option th:each="dev : ${developers}" th:value="${dev.id}" th:text="${dev.name}" th:selected="${dev.id == developerId}"></option>
+        </select>
+        <button type="submit">Фильтровать</button>
+    </form>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>Название</th>
+        <th>Премьера (releaseDate)</th>
+        <th>Бюджет / Цена</th>
+        <th>Режиссёр (developer)</th>
+        <th>Жанры</th>
+        <th>Студии (platforms)</th>
+        <th>Возрастной рейтинг</th>
+        <th>Действия</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="game : ${games?.content}">
+        <td th:text="${game.title}">—</td>
+        <td th:text="${game.releaseDate}">—</td>
+        <td th:text="${game.price}">—</td>
+        <td th:text="${game.developer?.name}">—</td>
+        <td>
+            <span th:if="${game.genres}" th:each="g : ${game.genres}" th:text="${g.name}" style="margin-right:6px"></span>
+            <span th:if="${game.genres == null or #lists.isEmpty(game.genres)}">-</span>
+        </td>
+        <td>
+            <span th:if="${game.platforms}" th:each="p : ${game.platforms}" th:text="${p.name}" style="margin-right:6px"></span>
+            <span th:if="${game.platforms == null or #lists.isEmpty(game.platforms)}">-</span>
+        </td>
+        <td th:text="${game.rating?.code}">—</td>
+        <td style="display:flex;gap:10px;flex-wrap:wrap">
+            <a th:href="@{/games/edit/{id}(id=${game.id})}" th:if="${#authorization.expression('hasAnyRole(''ADMIN'', ''SELLER'')')}">Редактировать</a>
+            <a th:href="@{/games/delete/{id}(id=${game.id})}" th:if="${#authorization.expression('hasAnyRole(''ADMIN'', ''SELLER'')')}">Удалить</a>
+            <a th:href="@{/games/softdelete/{id}(id=${game.id})}" th:if="${#authorization.expression('hasAnyRole(''ADMIN'', ''SELLER'')')}">Мягкое удаление</a>
+            <a th:href="@{/games/buy/{id}(id=${game.id})}" th:if="${#authorization.expression('hasRole(''CUSTOMER'')')}">Купить билет</a>
+        </td>
+    </tr>
+    <tr th:if="${games == null or games.content.empty}">
+        <td colspan="8">Нет фильмов, соответствующих критериям.</td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="pagination" th:if="${games != null}">
+    <a th:if="${games.hasPrevious}" th:href="@{/games(page=${games.number - 1}, size=${games.size}, sort=${games.sort}, search=${search}, genreId=${genreId}, developerId=${developerId})}">← Предыдущая</a>
+    <a th:if="${games.hasNext}" th:href="@{/games(page=${games.number + 1}, size=${games.size}, sort=${games.sort}, search=${search}, genreId=${genreId}, developerId=${developerId})}">Следующая →</a>
+</div>
+
+<h2 class="section-title" th:if="${#authorization.expression('hasAnyRole(''ADMIN'', ''SELLER'')')}">Добавить фильм</h2>
+<form th:action="@{/games}" th:object="${game}" method="post" th:if="${#authorization.expression('hasAnyRole(''ADMIN'', ''SELLER'')')}">
+    <div>
+        <label>Название фильма</label>
+        <input type="text" th:field="*{title}" placeholder="Например: Dune"/>
+        <span class="error" th:errors="*{title}"></span>
+    </div>
+    <div>
+        <label>Дата премьеры</label>
+        <input type="date" th:field="*{releaseDate}"/>
+        <span class="error" th:errors="*{releaseDate}"></span>
+    </div>
+    <div>
+        <label>Бюджет / Цена (исп. price)</label>
+        <input type="number" th:field="*{price}" placeholder="например 165000000"/>
+        <span class="error" th:errors="*{price}"></span>
+    </div>
+    <div>
+        <label>Режиссёр (developer)</label>
+        <select th:field="*{developer.id}">
+            <option value="">Выберите режиссёра</option>
+            <option th:each="dev : ${developers}" th:value="${dev.id}" th:text="${dev.name}"></option>
+        </select>
+        <span class="error" th:errors="*{developer.id}"></span>
+    </div>
+    <div>
+        <label>Жанры</label>
+        <select multiple name="genreIds" size="6">
+            <option th:each="gen : ${genres}" th:value="${gen.id}" th:text="${gen.name}"></option>
+        </select>
+    </div>
+    <div>
+        <label>Студии (platforms)</label>
+        <select multiple name="platformIds" size="6">
+            <option th:each="plat : ${platforms}" th:value="${plat.id}" th:text="${plat.name}"></option>
+        </select>
+    </div>
+    <div>
+        <label>Возрастной рейтинг</label>
+        <select name="rating.id">
+            <option value="">Выберите рейтинг</option>
+            <option th:each="rat : ${ratings}" th:value="${rat.id}" th:text="${rat.code}"></option>
+        </select>
+        <span class="error" th:errors="*{rating.id}"></span>
+    </div>
+    <div style="margin-top:12px">
+        <button type="submit">Добавить фильм</button>
+    </div>
+</form>
+</body>
+</html>

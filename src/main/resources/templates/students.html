@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Актёры</title>
+    <style>
+        :root{--bg:#141414;--card:#1f1f1f;--accent:#e50914;--text:#fff;--muted:#9aa0a6;--radius:16px}
+        *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text)}
+        header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;background:#0f0f0f}
+        .brand{font-weight:800;letter-spacing:.5px}
+        .wrap{max-width:1000px;margin:32px auto;padding:0 16px}
+        h1{margin:0 0 12px;font-size:28px}
+        form.search{display:flex;gap:10px;margin:12px 0 20px}
+        input{padding:12px 14px;background:#111;border:1px solid #2a2a2a;border-radius:10px;color:#fff;outline:none;min-width:220px}
+        input:focus{border-color:var(--accent)}
+        .btn{padding:12px 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-weight:600}
+        .btn-primary{background:var(--accent);color:#fff}
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:8px}
+        .card{background:var(--card);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+        .title{font-weight:700} .muted{color:var(--muted);font-size:13px}
+        .row-actions{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+        .a{color:#cbd5e1;text-decoration:none;padding:8px 10px;border:1px solid #2a2a2a;border-radius:8px}
+        .a:hover{border-color:#444;color:#fff}
+        .error{color:#ff7b7b;font-size:12px}
+        .pagination{display:flex;gap:10px;justify-content:center;margin:22px 0}
+        .pagination a{color:#cbd5e1;text-decoration:none;padding:10px 12px;border:1px solid #2a2a2a;border-radius:10px}
+        a.nav{color:#cbd5e1;text-decoration:none;margin-right:14px}
+        a.nav:hover{color:#fff}
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">CineBase — Актёры</div>
+    <nav>
+        <a class="nav" th:href="@{/}">Главная</a>
+        <a class="nav" th:href="@{/games}">Фильмы</a>
+        <a class="nav" th:href="@{/developers}">Режиссёры</a>
+        <a class="nav" th:href="@{/platforms}">Студии</a>
+        <a class="nav" th:href="@{/genres}">Жанры</a>
+        <a class="nav" th:href="@{/student}">Актёры</a> <!-- тут ЕД. ЧИСЛО -->
+    </nav>
+</header>
+
+<main class="wrap">
+    <h1>Актёры</h1>
+
+    <form class="search" th:action="@{/student}" method="get">
+        <input type="text" name="search" th:value="${search}" placeholder="Поиск по имени или email…"/>
+        <button class="btn btn-primary" type="submit">Искать</button>
+    </form>
+
+    <div class="card" sec:authorize="hasAnyRole('ADMIN','SELLER')">
+        <h3 style="margin:0 0 8px">Добавить актёра</h3>
+        <!-- добавление как и раньше: /student/create -->
+        <form th:action="@{/student/create}" method="post"
+              style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px">
+            <div>
+                <label style="display:block;color:#d1d5db;font-size:13px;margin-bottom:6px">Имя (name)</label>
+                <input name="name" placeholder="Zendaya" required />
+            </div>
+            <div>
+                <label style="display:block;color:#d1d5db;font-size:13px;margin-bottom:6px">Email (agent)</label>
+                <input name="email" placeholder="agent@example.com" required />
+            </div>
+            <div>
+                <label style="display:block;color:#d1d5db;font-size:13px;margin-bottom:6px">Пароль (password)</label>
+                <input name="password" placeholder="пароль" required />
+            </div>
+            <div style="align-self:end">
+                <button class="btn btn-primary" type="submit">Добавить</button>
+            </div>
+        </form>
+    </div>
+
+    <section class="grid">
+        <article class="card" th:each="student : ${students.content}">
+            <div class="title" th:text="${student.name}">Имя актёра</div>
+            <div class="muted">Email: <span th:text="${student.email}">—</span></div>
+            <div class="row-actions" sec:authorize="hasAnyRole('ADMIN','SELLER')">
+                <a class="a" th:href="@{/student/edit/{id}(id=${student.id})}">Редактировать</a>
+                <a class="a" th:href="@{/student/softdelete/{id}(id=${student.id})}" onclick="return confirm('Мягко скрыть?');">Мягкое удаление</a>
+                <a class="a" th:href="@{/student/delete/{id}(id=${student.id})}" onclick="return confirm('Удалить навсегда?');">Жёсткое удаление</a>
+            </div>
+        </article>
+    </section>
+
+    <div class="pagination">
+        <a th:if="${students.hasPrevious}"
+           th:href="@{/student(page=${students.number - 1}, size=${students.size}, sort=${students.sort}, search=${search})}">← Предыдущая</a>
+        <a th:if="${students.hasNext}"
+           th:href="@{/student(page=${students.number + 1}, size=${students.size}, sort=${students.sort}, search=${search})}">Следующая →</a>
+    </div>
+</main>
+</body>
+</html>

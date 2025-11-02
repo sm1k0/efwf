@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>CineBase — Главная</title>
+    <style>
+        body { font-family: Inter, Arial; background: #141414; color: #fff; margin:0; }
+        .container { max-width: 1200px; margin: auto; padding:24px; }
+        .header { background: #0f0f0f; padding: 18px; border-radius: 12px; display:flex; align-items:center; justify-content:space-between; }
+        .brand { color:#e50914; font-weight:800; font-size:26px; letter-spacing:.5px }
+        .nav a { margin: 0 10px; color: #cbd5e1; text-decoration: none; }
+        .nav a:hover { color:#fff; }
+        .user-info { color: #9aa0a6; }
+        .admin-panel { background: #1f1f1f; padding: 16px; border-radius: 12px; margin-top: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-top: 24px; }
+        .card { background: #1f1f1f; padding: 14px; border-radius: 12px; text-align: center; box-shadow:0 10px 24px rgba(0,0,0,.35) }
+        .poster { width: 100%; height: 300px; object-fit: cover; border-radius: 10px; background:#111 }
+        .buy-btn { background: #e50914; color: #fff; padding: 10px 14px; text-decoration: none; border-radius: 10px; display: inline-block; margin-top: 10px; font-weight:700 }
+        .buy-btn:hover { filter:brightness(1.05); }
+        .muted { color:#9aa0a6; font-size:13px }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="brand">CineBase</div>
+        <div class="nav">
+            <a th:href="@{/}">Главная</a>
+            <a th:href="@{/games}">Фильмы</a>
+
+            <span sec:authorize="hasAnyRole('ADMIN', 'SELLER')">
+                <a th:href="@{/games/new}">+ Добавить фильм</a>
+                <a th:href="@{/developers}">Режиссёры</a>
+                <a th:href="@{/genres}">Жанры</a>
+                <a th:href="@{/platforms}">Студии</a>
+                <a th:href="@{/ratings}">Возрастные рейтинги</a>
+            </span>
+
+            <span sec:authorize="hasRole('CUSTOMER')">
+                <a th:href="@{/orders}">Мои покупки</a>
+            </span>
+
+            <span class="user-info" sec:authorize="isAuthenticated()">
+                Привет, <span sec:authentication="name"></span>!
+                <a th:href="@{/logout}" style="color: #ff6666; margin-left: 10px; text-decoration:none">Выйти</a>
+            </span>
+            <span sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}">Войти</a>
+                <a th:href="@{/register}">Регистрация</a>
+            </span>
+        </div>
+    </div>
+
+    <div class="admin-panel" sec:authorize="hasRole('ADMIN')">
+        <h2 style="margin:0 0 8px">Админ-панель</h2>
+        <p class="muted" style="margin:0">Управление пользователями, заказами и каталогом фильмов.</p>
+    </div>
+
+    <div class="grid" th:if="${games != null}">
+        <div class="card" th:each="game : ${games}">
+            <img class="poster"
+                 th:src="@{/images/games/} + ${game.id} + '.jpg'"
+                 alt="Poster"
+                 th:onerror="this.src='https://via.placeholder.com/400x600?text=No+Poster'"/>
+            <h3 th:text="${game.title}">Movie Title</h3>
+            <div class="muted" th:text="${#temporals.format(game.releaseDate, 'yyyy')}">2025</div>
+            <a th:href="@{'/games/buy/' + ${game.id}}" class="buy-btn" sec:authorize="hasRole('CUSTOMER')">Купить билет</a>
+        </div>
+    </div>
+
+    <div th:if="${games == null}" style="text-align: center; margin-top: 50px;">
+        <p class="muted">Фильмы не загружены. Добавьте их через раздел «+ Добавить фильм».</p>
+    </div>
+</div>
+</body>
+</html>

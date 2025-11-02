@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Редактировать фильм</title>
+    <style>
+        :root { --bg:#141414; --card:#1f1f1f; --accent:#e50914; --text:#ffffff; --muted:#9aa0a6; --radius:14px; }
+        *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text)}
+        header{display:flex;align-items:center;gap:16px;padding:18px 28px;background:#0f0f0f;position:sticky;top:0}
+        header .brand{font-weight:800;letter-spacing:.5px;color:var(--text)} header nav a{color:var(--muted);text-decoration:none;margin-right:16px}
+        header nav a:hover{color:var(--text)}
+        .wrap{max-width:920px;margin:32px auto;padding:0 16px}
+        .card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+        h1{margin:0 0 8px;font-size:28px} .sub{color:var(--muted);margin-bottom:24px}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px} .grid-1{grid-template-columns:1fr}
+        label{font-size:13px;color:#d1d5db;margin-bottom:6px;display:block}
+        input, select{width:100%;padding:12px 14px;background:#111;border:1px solid #2a2a2a;border-radius:10px;color:var(--text);outline:none}
+        input:focus, select:focus{border-color:var(--accent)}
+        .error{color:#ff7b7b;font-size:12px;margin-top:6px}
+        .actions{display:flex;gap:12px;margin-top:22px}
+        .btn{padding:12px 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-weight:600}
+        .btn-primary{background:var(--accent);color:#fff}
+        .btn-ghost{background:transparent;border-color:#2a2a2a;color:var(--text)}
+        a.link{color:var(--muted);text-decoration:none} a.link:hover{color:#fff;text-decoration:underline}
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">CineBase</div>
+    <nav>
+        <a th:href="@{/games}">Фильмы</a>
+        <a th:href="@{/developers}">Режиссёры</a>
+        <a th:href="@{/platforms}">Студии</a>
+        <a th:href="@{/genres}">Жанры</a>
+        <a th:href="@{/ratings}">Возрастные рейтинги</a>
+        <a th:href="@{/students}">Актёры</a>
+    </nav>
+</header>
+
+<main class="wrap">
+    <div class="card">
+        <h1>Редактировать фильм</h1>
+        <p class="sub">Обновите информацию о фильме: название, дата премьеры, бюджет, режиссёр, жанры, студии и возрастной рейтинг.</p>
+
+        <form th:action="@{/games/update}" th:object="${game}" method="post" class="grid grid-1">
+            <input type="hidden" th:field="*{id}"/>
+
+            <div class="grid">
+                <div>
+                    <label>Название фильма</label>
+                    <input type="text" th:field="*{title}" placeholder="Например: Inception"/>
+                    <div class="error" th:errors="*{title}"></div>
+                </div>
+                <div>
+                    <label>Дата премьеры</label>
+                    <input type="date" th:field="*{releaseDate}"/>
+                    <div class="error" th:errors="*{releaseDate}"></div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div>
+                    <label>Бюджет (исп. поле price)</label>
+                    <input type="number" th:field="*{price}" placeholder="Например: 160000000"/>
+                    <div class="error" th:errors="*{price}"></div>
+                </div>
+                <div>
+                    <label>Режиссёр (исп. developer)</label>
+                    <select th:field="*{developer.id}">
+                        <option value="">Выберите режиссёра</option>
+                        <option th:each="dev : ${developers}" th:value="${dev.id}" th:text="${dev.name}"
+                                th:selected="${dev.id == game.developer?.id}"></option>
+                    </select>
+                    <div class="error" th:errors="*{developer.id}"></div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div>
+                    <label>Жанры</label>
+                    <select multiple name="genreIds" size="6">
+                        <option th:each="gen : ${genres}" th:value="${gen.id}" th:text="${gen.name}"
+                                th:selected="${game.genres.contains(gen)}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label>Студии (исп. platforms)</label>
+                    <select multiple name="platformIds" size="6">
+                        <option th:each="plat : ${platforms}" th:value="${plat.id}" th:text="${plat.name}"
+                                th:selected="${game.platforms.contains(plat)}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div>
+                    <label>Возрастной рейтинг</label>
+                    <select name="rating.id">
+                        <option value="">Выберите рейтинг (например, PG-13)</option>
+                        <option th:each="rat : ${ratings}" th:value="${rat.id}" th:text="${rat.code}"
+                                th:selected="${rat.id == game.rating?.id}"></option>
+                    </select>
+                    <div class="error" th:errors="*{rating.id}"></div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" type="submit">Сохранить изменения</button>
+                <a class="btn btn-ghost" th:href="@{/games}">Назад к фильмам</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

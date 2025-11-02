@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="header">
+    <div class="nav" style="display:flex;gap:16px;align-items:center;background:#0f0f0f;color:#fff;padding:12px 16px;font-family:Inter,Arial">
+        <a th:href="@{/}" style="color:#e5e7eb;text-decoration:none">Главная</a>
+        <a th:href="@{/games}" style="color:#e5e7eb;text-decoration:none">Фильмы</a>
+        <a th:href="@{/login}" style="margin-left:auto;color:#e50914;text-decoration:none">Войти</a>
+        <a th:href="@{/register}" style="color:#e5e7eb;text-decoration:none">Регистрация</a>
+    </div>
+</th:block>
+</html>

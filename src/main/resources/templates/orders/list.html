@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CineBase — Мои заказы</title>
+    <style>
+        :root { --bg:#141414; --card:#1f1f1f; --accent:#e50914; --text:#fff; --muted:#9aa0a6; }
+        *{box-sizing:border-box}
+        body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px}
+        .container{max-width:1000px;margin:auto}
+        .table-wrap{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:12px 14px;border-bottom:1px solid #2a2a2a;text-align:left;vertical-align:top}
+        th{background:#0f0f0f;color:#e5e7eb;font-weight:700}
+        h1{margin:0 0 14px;color:var(--accent)}
+        .muted{color:var(--muted)}
+        a{color:#cbd5e1;text-decoration:none}
+        a:hover{color:#fff}
+        .empty{ text-align:center; margin-top:28px; }
+        .navpad{margin-bottom:18px}
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Хедер для покупателя -->
+    <div class="navpad" sec:authorize="hasRole('CUSTOMER')">
+        <th:block th:replace="~{fragments/header-customer :: header}"></th:block>
+    </div>
+
+    <h1>Мои заказы</h1>
+    <p class="muted" th:if="${orders != null and !orders.isEmpty()}">
+        История ваших покупок билетов/фильмов.
+    </p>
+
+    <div class="table-wrap" th:if="${orders != null and !orders.isEmpty()}">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Дата</th>
+                <th>Сумма</th>
+                <th>Фильмы</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <td th:text="${order.id}">1</td>
+                <td th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">01.11.2025 12:00</td>
+                <!-- сохраняем вашу бизнес-логику суммирования -->
+                <td th:text="'$' + ${order.items.stream().map(i -> i.price).sum()}">$0.00</td>
+                <td>
+                    <!-- подписи меняем на «фильмы», но берём title из game -->
+                    <span th:each="item, iter : ${order.items}" th:text="${item.game.title}"
+                          th:unless="${iter.last}">, </span>
+                    <span th:text="${order.items[order.items.size() - 1].game.title}"
+                          th:if="${order.items != null and !order.items.isEmpty()}"></span>
+                    <span th:if="${order.items == null or order.items.isEmpty()}">—</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="empty" th:if="${orders == null or orders.isEmpty()}">
+        У вас пока нет заказов. <a th:href="@{/games}">Перейти в каталог фильмов</a>
+    </p>
+</div>
+</body>
+</html>

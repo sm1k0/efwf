@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<th:block th:fragment="header">
+    <div class="nav" style="display:flex;gap:16px;align-items:center;background:#0f0f0f;color:#fff;padding:12px 16px;font-family:Inter,Arial">
+        <a th:href="@{/}" style="color:#e5e7eb;text-decoration:none">Главная</a>
+        <a th:href="@{/games}" style="color:#e5e7eb;text-decoration:none">Фильмы</a>
+        <a th:href="@{/games/new}" style="color:#e50914;text-decoration:none;font-weight:600">+ Добавить фильм</a>
+        <a th:href="@{/developers}" style="color:#e5e7eb;text-decoration:none">Режиссёры</a>
+        <a th:href="@{/genres}" style="color:#e5e7eb;text-decoration:none">Жанры</a>
+        <a th:href="@{/platforms}" style="color:#e5e7eb;text-decoration:none">Студии</a>
+        <a th:href="@{/ratings}" style="color:#e5e7eb;text-decoration:none">Возрастные рейтинги</a>
+        <span class="user" style="margin-left:auto;color:#9aa0a6">Привет, <span sec:authentication="name"></span> | <a th:href="@{/logout}" style="color:#e5e7eb">Выйти</a></span>
+    </div>
+</th:block>
+</html>

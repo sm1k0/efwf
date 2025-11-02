@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>CineBase — Каталог фильмов</title>
+    <style>
+        body { font-family: Inter, Arial; background: #141414; color: #fff; margin: 0; padding: 24px; }
+        .container { max-width: 1200px; margin: auto; }
+        .nav { background: #0f0f0f; padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
+        .nav a { margin: 0 10px; color: #e5e7eb; text-decoration: none; }
+        .nav a:hover { color: #fff; }
+        h1 { color: #e50914; text-align: center; }
+        .filters { background: #1f1f1f; padding: 20px; border-radius: 12px; margin-bottom: 24px; display:flex;gap:10px;flex-wrap:wrap;justify-content:center; }
+        .filters input, .filters select { padding: 10px 14px; border-radius: 10px; border: 1px solid #2a2a2a; background:#111; color:#fff; }
+        .filters input:focus, .filters select:focus { border-color:#e50914; outline:none; }
+        .filters button { background:#e50914; border:none; border-radius:10px; padding:10px 14px; color:#fff; font-weight:600; cursor:pointer; }
+        .filters button:hover { filter:brightness(1.05); }
+        table { width:100%; border-collapse:collapse; border-radius:12px; overflow:hidden; background:#1f1f1f; }
+        th,td { padding:12px; border-bottom:1px solid #2a2a2a; text-align:left; vertical-align: top; }
+        th { background:#0f0f0f; color:#e5e7eb; }
+        .actions a { margin:0 5px; color:#cbd5e1; text-decoration:none; }
+        .actions a:hover { color:#fff; }
+        .buy-btn { background:#e50914; color:#fff; padding:6px 12px; border-radius:8px; text-decoration:none; font-weight:600; }
+        .buy-btn:hover { filter:brightness(1.05); }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Фрагменты хедера -->
+    <div sec:authorize="hasRole('ADMIN')">
+        <th:block th:replace="~{fragments/header-admin :: header}"></th:block>
+    </div>
+    <div sec:authorize="hasRole('SELLER') and !hasRole('ADMIN')">
+        <th:block th:replace="~{fragments/header-seller :: header}"></th:block>
+    </div>
+    <div sec:authorize="hasRole('CUSTOMER') and !hasAnyRole('ADMIN', 'SELLER')">
+        <th:block th:replace="~{fragments/header-customer :: header}"></th:block>
+    </div>
+    <div sec:authorize="!isAuthenticated()">
+        <th:block th:replace="~{fragments/header-guest :: header}"></th:block>
+    </div>
+
+    <h1>Каталог фильмов</h1>
+
+    <div class="filters">
+        <form th:action="@{/games}" method="get">
+            <input type="text" name="search" th:value="${search}" placeholder="Поиск по названию фильма" />
+            <select name="genreId">
+                <option value="">Все жанры</option>
+                <option th:each="g : ${genres}" th:value="${g.id}" th:text="${g.name}"
+                        th:selected="${g.id == genreId}"></option>
+            </select>
+            <select name="developerId">
+                <option value="">Все режиссёры</option>
+                <option th:each="d : ${developers}" th:value="${d.id}" th:text="${d.name}"
+                        th:selected="${d.id == developerId}"></option>
+            </select>
+            <button type="submit">Фильтровать</button>
+        </form>
+    </div>
+
+    <table>
+        <tr>
+            <th>Название</th>
+            <th>Бюджет / Цена</th>
+            <th>Режиссёр</th>
+            <th>Жанры</th>
+            <th>Действия</th>
+        </tr>
+        <tr th:each="game : ${games}">
+            <td th:text="${game.title}"></td>
+            <td th:text="'$' + ${game.price}"></td>
+            <td th:text="${game.developer?.name} ?: '-'"></td>
+            <td>
+        <span th:each="genre, iter : ${game.genres}" th:text="${genre.name}"
+              th:unless="${iter.last}">, </span>
+                <span th:text="${game.genres[game.genres.size()-1]?.name}"
+                      th:if="${game.genres != null and !game.genres.isEmpty()}"></span>
+                <span th:if="${game.genres == null or game.genres.isEmpty()}">-</span>
+            </td>
+            <td class="actions">
+                <a th:href="@{'/games/buy/' + ${game.id}}"
+                   class="buy-btn" sec:authorize="hasRole('CUSTOMER')">Купить билет</a>
+
+                <a th:href="@{'/games/edit/' + ${game.id}}"
+                   sec:authorize="hasAnyRole('ADMIN','SELLER')">Редактировать</a>
+
+                <span sec:authorize="hasAnyRole('ADMIN','SELLER')">
+          <span th:if="${!game.deleted}">
+            <a th:href="@{'/games/softdelete/' + ${game.id}}">Удалить</a>
+          </span>
+          <span th:if="${game.deleted}">
+            <a th:href="@{'/games/restore/' + ${game.id}}" style="color: #0f0;">Восстановить</a>
+          </span>
+        </span>
+            </td>
+        </tr>
+    </table>
+
+    <p th:if="${games == null or games.isEmpty()}" style="text-align:center;color:#9aa0a6;margin-top:12px">Фильмы не найдены.</p>
+</div>
+</body>
+</html>

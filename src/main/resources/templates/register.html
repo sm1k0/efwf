@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CineBase — Регистрация</title>
+    <style>
+        :root {
+            --bg: #141414;
+            --card: #1f1f1f;
+            --accent: #e50914;
+            --text: #fff;
+            --muted: #9aa0a6;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: var(--card);
+            padding: 32px;
+            border-radius: 16px;
+            width: 380px;
+            box-shadow: 0 20px 40px rgba(0,0,0,.45);
+        }
+        h1 {
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 18px;
+            font-size: 28px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        input {
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #2a2a2a;
+            background: #111;
+            color: #fff;
+            outline: none;
+            font-size: 15px;
+        }
+        input:focus {
+            border-color: var(--accent);
+        }
+        button {
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        button:hover { filter: brightness(1.05); }
+        .error {
+            color: #ff7b7b;
+            font-size: 13px;
+        }
+        .links {
+            text-align: center;
+            margin-top: 12px;
+        }
+        .links a {
+            color: #cbd5e1;
+            text-decoration: none;
+        }
+        .links a:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Регистрация</h1>
+    <form th:action="@{/register}" method="post" th:object="${user}">
+        <div>
+            <input type="text" th:field="*{username}" placeholder="Имя пользователя" />
+            <div th:if="${#fields.hasErrors('username')}" class="error" th:errors="*{username}"></div>
+        </div>
+        <div>
+            <input type="password" th:field="*{password}" placeholder="Пароль" />
+            <div th:if="${#fields.hasErrors('password')}" class="error" th:errors="*{password}"></div>
+        </div>
+        <div>
+            <input type="email" th:field="*{email}" placeholder="Email" />
+            <div th:if="${#fields.hasErrors('email')}" class="error" th:errors="*{email}"></div>
+        </div>
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+    <div class="links">
+        <a th:href="@{/login}">Уже есть аккаунт? Войти</a>
+    </div>
+</div>
+</body>
+</html>
